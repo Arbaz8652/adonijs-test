@@ -30,30 +30,38 @@ import { BaseModel } from '@adonisjs/lucid/orm'
 import emitter from '@adonisjs/core/services/emitter'
 
 class Base extends BaseModel {
-  constructor() {
+  constructor(){
     super()
     console.log("Base class constructor")
-    emitter.emit('user:registered', { name: "Base.ts => constructor" }) // 💥 Error here
+    emitter.emit('user:registered', {name: "Base.ts => constructor"})
   }
 
-  public printSomething(data: any): void {
-    console.log(data)
-  }
+  public printSomething(data: any):void {
+    console.log(data);
+  } 
 }
+export default new Base()
 ```
 
 #### File: `commands/TestCommand.ts`
 
 ```ts
+import base from '#models/base'
 import { BaseCommand } from '@adonisjs/core/ace'
-import Base from '#models/base'
+import type { CommandOptions } from '@adonisjs/core/types/ace'
 
-export default class TestCommand extends BaseCommand {
+export default class Test extends BaseCommand {
   static commandName = 'test:command'
-  static description = 'Test event emitter from model'
+  static description = ''
+
+  static options: CommandOptions = {
+    startApp: true,
+    staysAlive: true
+  }
 
   async run() {
-    new Base().printSomething("Running test:command")
+    base.printSomething("Running test:command")
+    process.exit()
   }
 }
 ```
